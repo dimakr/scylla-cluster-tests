@@ -702,9 +702,8 @@ The cloud tests need about 12 guests and 60 GiB, which no lab host has. The over
   balanced within 5%, not 1%. This stops most of the moves of tablets back and forth, which held
   back the drain of a decommission.
 - `sanity-100gb-4h.yaml`: about 25 GB of data instead of 100 GB, with the same row shape, and 2
-  loaders. The prepare is capped below what the heavy-host figures let the db nodes write, so that
-  compaction keeps up and a node can take over the writes of a rack mate that a nemesis removes. The stress writes are capped lower, by drive wear:
-  about 3 TB written to the SSD a night.
+  loaders. The prepare is not capped, as in the test-case: its writers slow down to what the disk
+  takes. The stress writes are capped by drive wear: about 3 TB written to the SSD a night.
 - `heavy-host.yaml` (AWS, after `configurations/minicloud.yaml`): the disk figures of the heavy
   hosts, in `scylla.d/heavy-host/io_properties.yaml`. A lab host is a heavy host when its drive
   sustains these figures without throttling; today that is mini-spider1. Its SSD is much faster
