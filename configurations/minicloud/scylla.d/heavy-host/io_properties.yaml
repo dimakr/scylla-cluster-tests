@@ -1,16 +1,20 @@
 # Host-drive figures of the heavy hosts (configurations/minicloud/heavy-host.yaml). SCT scales them
 # per db guest at node setup, as it scales configurations/minicloud/scylla.d/io_properties.yaml.
 #
-# Measured on mini-spider1 with disk-bench: 30 GB sequential direct-IO writes averaged
-# 1679 MB/s, and the read figures are the lowest of iotune. The write figures are about 60% of the
-# measured ones, to leave headroom: the benchmark measures plain sequential writes, while the db
-# nodes mix writes, reads and compaction on one drive.
+# The bandwidth figures are set by heat, not by speed. mini-spider1 writes 1679 MB/s in a 30 GB
+# disk-bench, but under a sustained load its drive heats up and throttles itself above 75.85 °C and
+# 78.85 °C (its thermal management points, `nvme get-feature -f 0x10`): ~760 MB/s of writes for
+# 10 minutes took it to 85 °C, and its writes then dropped to ~55 MB/s. Reads and writes share one
+# budget in the Scylla IO scheduler, so with these figures the db nodes write at most ~560 MB/s
+# together and read at most ~600 MB/s, which keeps the drive at ~72 °C or below. read_iops is the
+# lowest of iotune, write_iops is scaled with write_bandwidth.
 #
-# A lab host is a heavy host only when disk-bench shows that its drive sustains these figures.
-# Re-measure when a drive changes or wears.
+# A lab host is a heavy host only when its drive sustains these figures without throttling: check
+# the drive temperature in the run's monitor data, and the thermal management counters of
+# `nvme smart-log`. Re-measure when a drive changes or wears.
 disks:
   - mountpoint: /var/lib/scylla
     read_iops: 675515
-    read_bandwidth: 7496953856
-    write_iops: 272000
-    write_bandwidth: 950000000
+    read_bandwidth: 700000000
+    write_iops: 229000
+    write_bandwidth: 800000000
