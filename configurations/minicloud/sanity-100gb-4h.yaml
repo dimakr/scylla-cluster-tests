@@ -9,13 +9,13 @@
 #
 # Dataset: 5242880 rows (~25 GB) instead of 20971520 (~100 GB), same row shape.
 #
-# Write caps. A write costs ~15x its payload on the SSD. The db nodes may write ~150 MB/s each
-# (configurations/minicloud/heavy-host.yaml), ~900 MB/s together: ~11700 rows/s of 5 KB.
-#   prepare: 4000/s x 4 writers = 16000 rows/s at most, ~11 minutes. Uncapped, the prepare ran at
-#            ~22000 rows/s with the host SSD ~85% busy, and a nemesis that removes a node during the
-#            prepare doubles the writes of its rack mate, whose commitlog then filled up.
-#   stress:  1000/s x 2 writers, ~2.2 TB a night. The disk budget could take ~6x more, but drive
-#            wear sets the cap. Reads are not capped.
+# Write rates. A write costs ~10x its payload on the SSD (measured on mini-spider1).
+#   prepare: 1500/s x 4 writers = 6000 rows/s at most, ~29 minutes, ~350 MB/s on the SSD. At 2000/s
+#            the drive reached 79 °C, its hard throttle point, at the end of the prepare. Uncapped,
+#            the writers sent up to ~22000 rows/s, faster than the db nodes could flush, and the
+#            commitlog of every node filled up.
+#   stress:  1000/s x 2 writers, ~1.4 TB a night. Drive wear sets the cap. The loaders do not cap
+#            the reads; the heavy-host read figure does.
 # test_duration stays 330: setup, prepare and 240 minutes of stress fit.
 
 prepare_write_cmd:
@@ -23,7 +23,7 @@ prepare_write_cmd:
     cql-stress-cassandra-stress write cl=QUORUM n=2621440
     -schema 'replication(strategy=NetworkTopologyStrategy,replication_factor=3)'
     -mode cql3 native
-    -rate 'threads=80 throttle=4000/s'
+    -rate 'threads=80 throttle=1500/s'
     -pop seq=1..2621440
     -col 'n=FIXED(10) size=FIXED(512)'
     -log interval=5
@@ -31,7 +31,7 @@ prepare_write_cmd:
     cql-stress-cassandra-stress write cl=QUORUM n=2621440
     -schema 'replication(strategy=NetworkTopologyStrategy,replication_factor=3)'
     -mode cql3 native
-    -rate 'threads=80 throttle=4000/s'
+    -rate 'threads=80 throttle=1500/s'
     -pop seq=2621441..5242880
     -col 'n=FIXED(10) size=FIXED(512)'
     -log interval=5

@@ -702,15 +702,16 @@ The cloud tests need about 12 guests and 60 GiB, which no lab host has. The over
   balanced within 5%, not 1%. This stops most of the moves of tablets back and forth, which held
   back the drain of a decommission.
 - `sanity-100gb-4h.yaml`: about 25 GB of data instead of 100 GB, with the same row shape, and 2
-  loaders. The prepare is capped below the measured disk rate, so that a node can take over the
-  writes of a rack mate that a nemesis removes. The stress writes are capped lower, by drive wear:
-  about 3 TB written to the SSD a night.
+  loaders. The prepare writes are capped to keep the host drive cool and the commitlog from filling
+  up. The stress writes are capped lower, by drive wear. A night writes about 2 TB to the SSD.
 - `heavy-host.yaml` (AWS, after `configurations/minicloud.yaml`): the disk figures of the heavy
-  hosts, in `scylla.d/heavy-host/io_properties.yaml`. A lab host is a heavy host when disk-bench
-  shows that its drive sustains these figures; today that is mini-spider1. Its SSD is about 17 times
-  faster than the minipc disk of the shared `io_properties.yaml`, which gives each db node only
-  15 MB/s of writes. With the heavy-host figures each db node gets about 150 MB/s, below the
-  measured rate on purpose. Use the overlay only in a job pinned to heavy hosts.
+  hosts, in `scylla.d/heavy-host/io_properties.yaml`. A lab host is a heavy host when its drive
+  sustains these figures without throttling; today that is mini-spider1. Its SSD is much faster
+  than the minipc disk of the shared `io_properties.yaml`, which gives each db node only 15 MB/s of
+  writes. With the heavy-host figures each db node gets about 98 MB/s of writes and 95 MB/s of
+  reads from one shared budget. Heat sets these figures, not speed: under a sustained load the
+  mini-spider1 drive throttles itself above about 76 °C. Use the overlay only in a job pinned to
+  heavy hosts.
 - `sanity-10gb-3h.yaml` (GCE and Azure): 1 loader and a write rate cap at about half of the
   measured disk budget of minipc3/minipc4, so that tablet streaming and repair have room.
 - `sanity.yaml` also sets one `nemesis_selector` for the three jobs. It excludes
