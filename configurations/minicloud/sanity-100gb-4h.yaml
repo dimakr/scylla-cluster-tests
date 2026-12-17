@@ -10,11 +10,12 @@
 # Dataset: 5242880 rows (~25 GB) instead of 20971520 (~100 GB), same row shape.
 #
 # Write rates. A write costs ~15x its payload on the SSD. With the figures of
-# configurations/minicloud/heavy-host.yaml the db nodes write ~475-560 MB/s together, as compaction
-# reads share the disk budget: ~6200-7300 rows/s of 5 KB.
-#   prepare: 2000/s x 4 writers = 8000 rows/s at most, ~22 minutes. Uncapped, the writers sent
-#            ~22000 rows/s, faster than the db nodes could flush, and the commitlog of every node
-#            filled up.
+# configurations/minicloud/heavy-host.yaml the db nodes write ~410-480 MB/s together, as compaction
+# reads share the disk budget: ~5300-6200 rows/s of 5 KB.
+#   prepare: 2000/s x 4 writers = 8000 rows/s at most, ~22 minutes. Compaction falls behind and
+#            catches up in the stress phase; the commitlog and the flushes need only ~250 MB/s.
+#            Uncapped, the writers sent ~22000 rows/s, faster than the db nodes could flush, and
+#            the commitlog of every node filled up.
 #   stress:  1000/s x 2 writers, ~2.2 TB a night. The disk budget could take ~3x more, but drive
 #            wear sets the cap. The loaders do not cap the reads; the heavy-host read figure does.
 # test_duration stays 330: setup, prepare and 240 minutes of stress fit.

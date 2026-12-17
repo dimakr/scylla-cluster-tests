@@ -5,9 +5,10 @@
 # disk-bench, but under a sustained load its drive heats up and throttles itself above 75.85 °C and
 # 78.85 °C (its thermal management points, `nvme get-feature -f 0x10`): ~760 MB/s of writes for
 # 10 minutes took it to 85 °C, and its writes then dropped to ~55 MB/s. Reads and writes share one
-# budget in the Scylla IO scheduler, so with these figures the db nodes write at most ~560 MB/s
-# together and read at most ~600 MB/s, which keeps the drive at ~72 °C or below. read_iops is the
-# lowest of iotune, write_iops is scaled with write_bandwidth.
+# budget in the Scylla IO scheduler, so with these figures the db nodes write at most ~480 MB/s
+# together and read at most ~550 MB/s. At write 800 / read 700 MB/s the drive peaked at 77 °C;
+# these figures take ~4 °C off the prepare and ~1 °C off the stress phase (estimates). read_iops is
+# the lowest of iotune, write_iops is scaled with write_bandwidth.
 #
 # A lab host is a heavy host only when its drive sustains these figures without throttling: check
 # the drive temperature in the run's monitor data, and the thermal management counters of
@@ -15,6 +16,6 @@
 disks:
   - mountpoint: /var/lib/scylla
     read_iops: 675515
-    read_bandwidth: 700000000
-    write_iops: 229000
-    write_bandwidth: 800000000
+    read_bandwidth: 630000000
+    write_iops: 186000
+    write_bandwidth: 650000000

@@ -709,7 +709,7 @@ The cloud tests need about 12 guests and 60 GiB, which no lab host has. The over
   hosts, in `scylla.d/heavy-host/io_properties.yaml`. A lab host is a heavy host when its drive
   sustains these figures without throttling; today that is mini-spider1. Its SSD is much faster
   than the minipc disk of the shared `io_properties.yaml`, which gives each db node only 15 MB/s of
-  writes. With the heavy-host figures each db node gets about 127 MB/s of writes and 110 MB/s of
+  writes. With the heavy-host figures each db node gets about 103 MB/s of writes and 100 MB/s of
   reads from one shared budget. Heat sets these figures, not speed: under a sustained load the
   mini-spider1 drive throttles itself above about 76 °C. Use the overlay only in a job pinned to
   heavy hosts.
