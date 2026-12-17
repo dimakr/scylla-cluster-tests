@@ -146,6 +146,16 @@ def test_include_versions_uses_original_not_resolved():
     assert len(result) == 1
 
 
+def test_dev_version_counts_as_master():
+    """A trigger started with a master image has only its dev version, which counts as master."""
+    jobs = [
+        JobConfig(job_name="master-only", backend="aws", include_versions=["master"]),
+        JobConfig(job_name="not-master", backend="aws", exclude_versions=["master"]),
+    ]
+    result = filter_jobs(jobs, scylla_version="2027.1.0~dev-0.20261213.d1b67caed19e")
+    assert [j.job_name for j in result] == ["master-only"]
+
+
 def test_pre_release_master_always_passes():
     """Master builds pass the pre_release filter even when the resolved version has no rc tag."""
     jobs = [JobConfig(job_name="job-a", backend="aws", pre_release=["rc1", "rc3"])]

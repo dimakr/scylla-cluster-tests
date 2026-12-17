@@ -139,6 +139,8 @@ uv run sct.py trigger-matrix \
 **Expected**: Jobs with `exclude_versions: ["master"]` appear in the "Skipped" list.
 
 Note: Version exclusion uses **prefix matching**. `exclude_versions: ["2024.1"]` excludes `2024.1`, `2024.1.5`, `2024.1-rc1`, etc.
+A `dev` version counts as `master` in `include_versions` and `exclude_versions`: only master builds have one
+(`2027.1.0~dev-0.20261213.d1b67caed19e`), and it is the only version a trigger started with a master image has.
 
 ### Label Filtering
 
