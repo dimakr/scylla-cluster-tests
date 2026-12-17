@@ -10,10 +10,11 @@ jenkinsfiles:
 #   - jenkins-pipelines/oss/sct_triggers/sanity-gcp-trigger.jenkinsfile
 #   - jenkins-pipelines/oss/sct_triggers/additional-aws-trigger.jenkinsfile
 #
-# On master, scylla-pkg starts this trigger after each nightly image build, with the backend and
-# the image. The trigger gives the jobs that image (pass_images) and starts the jobs labelled
-# "sanity": the sanity jobs on minicloud on the lab hosts, through build parameters, as in
-# rolling-upgrade.yaml. During the side-by-side period scylla-pkg also starts the cloud jobs itself.
+# scylla-pkg starts this trigger after each nightly image build, with the backend and the image.
+# The trigger gives the jobs that image (pass_images) and starts the jobs labelled "sanity" for
+# the version of the image: on master (a `dev` version) the sanity jobs on minicloud on the lab
+# hosts, through build parameters, as in rolling-upgrade.yaml; on a release the cloud sanity jobs.
+# During the side-by-side period scylla-pkg also starts the master cloud jobs itself.
 # The "additional" jobs run only when labels_selector selects them.
 
 pass_images: true
@@ -25,29 +26,32 @@ defaults:
   post_behavior_monitor_nodes: "destroy"
 
 jobs:
-  # --- Sanity jobs (from sanity-*-trigger.jenkinsfile) ---
+  # --- Sanity jobs on the cloud, for releases (from sanity-*-trigger.jenkinsfile) ---
   - job_name: "longevity/longevity-100gb-4h-test"
     backend: "aws"
     params:
       region: "eu-west-1"
-    labels: []
-    exclude_versions: []
+    labels:
+      - "sanity"
+    exclude_versions: ["master"]
 
   - job_name: "longevity/longevity-10gb-3h-azure-test"
     backend: "azure"
     params:
       region: "eastus"
-    labels: []
-    exclude_versions: []
+    labels:
+      - "sanity"
+    exclude_versions: ["master"]
 
   - job_name: "longevity/longevity-10gb-3h-gce-test"
     backend: "gce"
     params:
       gce_datacenter: "us-east1"
-    labels: []
-    exclude_versions: []
+    labels:
+      - "sanity"
+    exclude_versions: ["master"]
 
-  # --- Sanity jobs on minicloud on the lab hosts ---
+  # --- Sanity jobs on minicloud on the lab hosts, for master ---
   # The same jobs as above, on minicloud. test_config adds overlays that shrink the test to fit one
   # lab host and jenkins_label selects the hosts big enough for it.
   # A job runs one build at a time, so a minicloud build waits for a cloud build of the same job.
@@ -59,13 +63,14 @@ jobs:
       provision_type: "on_demand"
       minicloud: "true"
       local_agent: "true"
-      jenkins_label: "minicloud-kvm-builders-spider1"
+      jenkins_label: "minicloud-kvm-builders-heavy"
       minicloud_lightweight_vcpus: "auto"
       minicloud_lightweight_memory: "auto"
       extra_environment_variables: "SCT_MINICLOUD_LIGHTWEIGHT_VCPUS_LOADER=auto\nSCT_MINICLOUD_LIGHTWEIGHT_MEMORY_LOADER=auto"
       test_config: '["test-cases/longevity/longevity-100gb-4h-cql-stress.yaml", "configurations/minicloud/sanity.yaml", "configurations/minicloud/sanity-100gb-4h.yaml", "configurations/minicloud.yaml", "configurations/minicloud/heavy-host.yaml"]'
     labels:
       - "sanity"
+    include_versions: ["master"]
 
   - job_name: "longevity/longevity-10gb-3h-azure-test"
     backend: "azure"
@@ -82,6 +87,7 @@ jobs:
       test_config: '["test-cases/longevity/longevity-10gb-3h.yaml", "configurations/minicloud/sanity.yaml", "configurations/minicloud/sanity-10gb-3h.yaml", "configurations/minicloud.yaml", "configurations/minicloud/azure.yaml"]'
     labels:
       - "sanity"
+    include_versions: ["master"]
 
   - job_name: "longevity/longevity-10gb-3h-gce-test"
     backend: "gce"
@@ -101,6 +107,7 @@ jobs:
       test_config: '["test-cases/longevity/longevity-10gb-3h.yaml", "configurations/gce/z3-highmem-8-highlssd.yaml", "configurations/minicloud/sanity.yaml", "configurations/minicloud/sanity-10gb-3h.yaml", "configurations/minicloud.yaml"]'
     labels:
       - "sanity"
+    include_versions: ["master"]
 
   # --- Additional AWS jobs (from additional-aws-trigger.jenkinsfile) ---
   - job_name: "longevity/longevity-10gb-3h-test"

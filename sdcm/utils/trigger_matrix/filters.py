@@ -18,6 +18,7 @@ import re
 
 from sdcm.utils.trigger_matrix.models import JobConfig, job_arch
 from sdcm.utils.trigger_matrix.versions import _strip_version_qualifier
+from sdcm.utils.version_utils import DEV_VERSION_TAG_RE
 
 logger = logging.getLogger(__name__)
 
@@ -117,17 +118,28 @@ def filter_jobs(
     return result
 
 
+def _version_for_prefix_match(scylla_version: str) -> str:
+    """Return the version that include_versions / exclude_versions prefixes are matched against.
+
+    A branch qualifier is stripped ("master:latest" -> "master"). A `dev` version counts as master:
+    only master builds have one (2027.1.0~dev-0.20261213.d1b67caed19e), and it is the only version a
+    trigger started with a master image has.
+    """
+    if DEV_VERSION_TAG_RE.match(scylla_version):
+        return "master"
+    return _strip_version_qualifier(scylla_version)
+
+
 def _is_version_excluded(scylla_version: str, exclude_versions: list[str]) -> bool:
     """Check if a version matches any exclusion prefix.
 
     Uses prefix matching: exclude_versions=["2024.1"] excludes "2024.1",
-    "2024.1.5", "2024.1-rc1", etc. The version is stripped of any branch
-    qualifier (e.g., "master:latest" -> "master") before matching.
+    "2024.1.5", "2024.1-rc1", etc. See _version_for_prefix_match for the version that is matched.
     """
     if not exclude_versions:
         return False
 
-    version_to_check = _strip_version_qualifier(scylla_version)
+    version_to_check = _version_for_prefix_match(scylla_version)
     return any(version_to_check.startswith(prefix) for prefix in exclude_versions)
 
 
@@ -136,7 +148,7 @@ def _is_version_included(scylla_version: str, include_versions: list[str]) -> bo
 
     Same prefix-matching logic as _is_version_excluded but returns True when matched.
     """
-    version_to_check = _strip_version_qualifier(scylla_version)
+    version_to_check = _version_for_prefix_match(scylla_version)
     return any(version_to_check.startswith(prefix) for prefix in include_versions)
 
 

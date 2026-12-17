@@ -680,11 +680,12 @@ image, scylla-pkg starts the SCT sanity trigger (`scylla-master/sct_triggers/san
 that image. The trigger starts the sanity job of that backend with the minicloud build parameters
 of its entry in `configurations/triggers/sanity.yaml`, as `rolling-upgrade.yaml` does for the
 rolling upgrades: `minicloud`, `local_agent`, `jenkins_label`, and a `test_config` with the overlays
-below.
+below. These entries are for master only (`include_versions: ["master"]`); for a release the
+trigger starts the cloud entries.
 
 | job | image | host label | hosts |
 |---|---|---|---|
-| `longevity-100gb-4h-test` | AWS AMI | `minicloud-kvm-builders-spider1` | mini-spider1 |
+| `longevity-100gb-4h-test` | AWS AMI | `minicloud-kvm-builders-heavy` | mini-spider1 |
 | `longevity-10gb-3h-gce-test` | GCE image | `minicloud-kvm-builders-sanity` | minipc1, minipc4 |
 | `longevity-10gb-3h-azure-test` | Azure image | `minicloud-kvm-builders-sanity` | minipc1, minipc4 |
 
